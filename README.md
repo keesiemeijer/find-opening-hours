@@ -41,7 +41,7 @@ Check your browser's documentation for how to add a [bookmarklet](https://en.wik
 
 After the first click, the panel appears automatically on pages of the same origin (website). Click the bookmarklet to show or refresh it on the current page.
 
-The preference is stored in your browser's local storage. Clicking the panel's close button removes the preverece.
+The preference is stored in your browser's local storage. Clicking the panel's close button removes the panel from the current and all pages of the same origin.
 
 ## Using the panel
 
