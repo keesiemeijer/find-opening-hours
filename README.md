@@ -1,0 +1,55 @@
+# Find Opening Hours
+
+Find Opening Hours in websites. This [browser userscript](https://en.wikipedia.org/wiki/Userscript) searches webpages for opening hours and any links that may lead to them. It displays the results in a panel at the top right of the page.
+
+> [!NOTE]
+> This script was created with AI.
+
+Example panel for opening hours on a German website
+
+![Example opening-hours results panel](./assets/example-opening-hours.jpg)
+
+### Supported languages
+
+This userscript searches for opening hours in: English, Dutch, German, French, Spanish, Italian, Portuguese, Arabic, Hindi, and Simplified and Traditional Chinese.
+
+Recognition of opening hours varies by language and does not cover all possible ways opening hours can be written.
+
+## Installation
+
+1. Install a userscript manager such as [Tampermonkey](https://www.tampermonkey.net/) or [Greasemonkey](https://en.wikipedia.org/wiki/Greasemonkey).
+2. Create a new script in the manager.
+3. Replace its contents with [find-opening-hours.user.js](./find-opening-hours.user.js), save it, and make sure it is enabled.
+4. Reload a webpage to run the script.
+
+The script runs on HTTP and HTTPS pages in the top-level browser window.
+
+## Using the panel
+
+- **Opening hours on this page:** Click a result to scroll to and highlight it. The script will try to show hidden elements if possible.
+- **Mentions:** Text that mentions opening hours but does not contain a recognized time range.
+- **Related pages:** Links that may contain opening hours, such as contact, location, and visiting-information pages.
+- **Language:** Change the panel's language with the dropdown. The choice is saved by the userscript manager and shared across sites. The script searches a webpage in all supported languages regardless of the selected panel language.
+
+## How matching works
+
+The script looks for recognized time ranges alongside a day or opening-hours phrase, days marked as closed, and statements such as 24-hour or year-round opening. For example, `Monday 9am–5pm` can be a result, but `9am–5pm` alone is not enough to identify opening hours.
+
+Matching uses rules rather than a complete understanding of each language, so results can be missed or unrelated text can be included.
+
+> [!NOTE]
+> Always check the original page for missed opening hours or to verify the results found.
+
+The script scans the page after about 1.5 second after the browser document is ready. Content added later may be missed; reloading the page can help.
+
+## Testing
+
+Run the tests with Node.js 18 or later:
+
+```sh
+node --test find-opening-hours.test.cjs
+```
+
+## License
+
+This project is licensed under the [MIT License](./LICENSE).
