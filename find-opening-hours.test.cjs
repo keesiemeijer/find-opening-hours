@@ -6,12 +6,17 @@ const vm = require("node:vm");
 
 const source = fs.readFileSync(path.join(__dirname, "find-opening-hours.user.js"), "utf8");
 const instrumented = source.replace(
-    "setTimeout(run, 1500);",
-    "globalThis.parser = { TIME_RANGE_RE, PHRASE_RE, LINK_RE, AROUND_CLOCK_RE, YEAR_ROUND_RE, looksLikeHours, findHours, LANGUAGES, STRINGS, getLanguage, saveLanguage, showPanel };",
+    'window.addEventListener("find-opening-hours:run", run);',
+    'globalThis.parser = { TIME_RANGE_RE, PHRASE_RE, LINK_RE, AROUND_CLOCK_RE, YEAR_ROUND_RE, looksLikeHours, findHours, LANGUAGES, STRINGS, getLanguage, saveLanguage, showPanel }; window.addEventListener("find-opening-hours:run", run);',
 );
 assert.notEqual(source, instrumented);
 
-const window = {};
+const window = {
+    listeners: {},
+    addEventListener(type, callback) {
+        this.listeners[type] = callback;
+    },
+};
 window.top = window.self = window;
 const context = {
     window,
@@ -23,6 +28,25 @@ const context = {
 };
 vm.runInNewContext(instrumented, context);
 const { TIME_RANGE_RE, PHRASE_RE, LINK_RE, AROUND_CLOCK_RE, YEAR_ROUND_RE, looksLikeHours, findHours, LANGUAGES, STRINGS, getLanguage, saveLanguage, showPanel } = context.parser;
+
+test("waits for the bookmarklet event before showing the panel", async () => {
+    context.document.createElement = panelElement;
+    context.document.body = panelElement("body");
+    context.document.createTreeWalker = () => ({ nextNode: () => null });
+    context.document.querySelectorAll = () => [];
+    context.document.getElementById = (id) => context.document.body.children.find((element) => element.id === id);
+    assert.equal(context.document.body.children.length, 0);
+
+    await window.listeners["find-opening-hours:run"]();
+
+    assert.equal(context.document.body.children.length, 1);
+    assert.equal(context.document.body.children[0].id, "foh-panel");
+
+    await window.listeners["find-opening-hours:run"]();
+
+    assert.equal(context.document.body.children.length, 1);
+    assert.equal(context.document.body.children[0].id, "foh-panel");
+});
 
 test("recognises Arabic hours with the hour word after a separator", () => {
     for (const text of [
@@ -360,10 +384,13 @@ function panelElement(tagName) {
         listeners: {},
         attributes: {},
         set textContent(value) { this.text = value; this.children = []; },
-        appendChild(child) { this.children.push(child); },
+        appendChild(child) { this.children.push(child); child.parentElement = this; },
         setAttribute(name, value) { this.attributes[name] = value; },
         addEventListener(name, callback) { this.listeners[name] = callback; },
-        remove() { this.removed = true; },
+        remove() {
+            this.removed = true;
+            if (this.parentElement) this.parentElement.children.splice(this.parentElement.children.indexOf(this), 1);
+        },
     };
 }
 

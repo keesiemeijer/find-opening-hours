@@ -2,7 +2,7 @@
 // @name         Find Opening Hours
 // @namespace    https://github.com/keesiemeijer
 // @version      1.0.0
-// @description  Finds opening hours and related links in a multilingual panel.
+// @description  Finds opening hours and related links when triggered by a bookmarklet.
 // @license      MIT
 // @match        *://*/*
 // @grant        GM.getValue
@@ -13,7 +13,7 @@
 // ==/UserScript==
 
 /*
- * What the script looks for (runs once, 1.5s after load, top window only):
+ * What the script looks for (runs when triggered by a bookmarklet, top window only):
  * 1. Opening hours in the page text: a block that contains a time range and a
  *    day name, day group or hours word; a day with a closed status; or an
  *    around-the-clock or year-round opening statement. Hidden blocks are listed too.
@@ -982,13 +982,21 @@
         render();
     }
 
+    let running = false;
     async function run() {
-        if (!document.body) return;
-        const { hits, mentions } = findHours();
-        const links = findLinks();
-        showPanel(hits, mentions, links, await getLanguage());
+        if (!document.body || running) return;
+        running = true;
+        try {
+            const { hits, mentions } = findHours();
+            const links = findLinks();
+            const language = await getLanguage();
+            document.getElementById("foh-panel")?.remove();
+            showPanel(hits, mentions, links, language);
+        } finally {
+            running = false;
+        }
     }
 
-    // Wait briefly so dynamically rendered content is present
-    setTimeout(run, 1500);
+    // The bookmarklet dispatches this event to start scanning the current page.
+    window.addEventListener("find-opening-hours:run", run);
 })();

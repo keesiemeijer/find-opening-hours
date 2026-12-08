@@ -23,9 +23,15 @@ Recognition of opening hours varies by language and does not cover all possible 
     - [Click to install this user script](https://github.com/keesiemeijer/find-opening-hours/raw/refs/heads/main/find-opening-hours.user.js?raw=1)
 3. Create a new script in userscript the manager.
 4. Replace its contents with [find-opening-hours.user.js](./find-opening-hours.user.js), save it, and make sure it is enabled.
-5. Reload a webpage to run the script.
+5. Add a bookmark with the following URL:
 
-The script runs on HTTP and HTTPS pages in the top-level browser window.
+   ```text
+   javascript:window.dispatchEvent(new Event('find-opening-hours:run'))
+   ```
+
+   If your browser blocks creating a bookmarklet from pasted text, create a regular bookmark first, then edit its URL.
+
+The userscript listens on HTTP and HTTPS pages in the top-level browser window, but does not scan or show anything until you click the bookmarklet. The bookmarklet triggers the userscript; it does not work without the userscript installed and enabled.
 
 ## Using the panel
 
@@ -43,7 +49,7 @@ Matching uses rules rather than a complete understanding of each language, so re
 > [!NOTE]
 > Always check the original page for missed opening hours or to verify the results found.
 
-The script scans the page after about 1.5 second after the browser document is ready. Content added later may be missed; reloading the page can help.
+The script scans the page when you click the bookmarklet. Content added to the page later may be missed; click the bookmarklet again to scan the current page.
 
 ## Testing
 
