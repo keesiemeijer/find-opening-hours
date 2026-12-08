@@ -19,9 +19,9 @@ Recognition of opening hours varies by language and does not cover all possible 
 
 1. Install a userscript manager such as [Tampermonkey](https://www.tampermonkey.net/) or [Greasemonkey](https://en.wikipedia.org/wiki/Greasemonkey).
 
-2. Click this link to install the user script or continue with step 3.
-    - [Install this user script](https://github.com/keesiemeijer/find-opening-hours/raw/refs/heads/main/find-opening-hours.user.js?raw=1)
-3. Create a new script in the manager.
+2. Click this link to install the user script in your browser or continue with step 3.
+    - [Click to install this user script](https://github.com/keesiemeijer/find-opening-hours/raw/refs/heads/main/find-opening-hours.user.js?raw=1)
+3. Create a new script in userscript the manager.
 4. Replace its contents with [find-opening-hours.user.js](./find-opening-hours.user.js), save it, and make sure it is enabled.
 5. Reload a webpage to run the script.
 
