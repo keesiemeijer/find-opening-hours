@@ -6,8 +6,8 @@ const vm = require("node:vm");
 
 const source = fs.readFileSync(path.join(__dirname, "find-opening-hours.user.js"), "utf8");
 const instrumented = source.replace(
-    'window.addEventListener("find-opening-hours:run", run);',
-    'globalThis.parser = { TIME_RANGE_RE, PHRASE_RE, LINK_RE, AROUND_CLOCK_RE, YEAR_ROUND_RE, looksLikeHours, findHours, LANGUAGES, STRINGS, getLanguage, saveLanguage, showPanel }; window.addEventListener("find-opening-hours:run", run);',
+    'window.addEventListener("find-opening-hours-bookmarklet:run", run);',
+    'globalThis.parser = { TIME_RANGE_RE, PHRASE_RE, LINK_RE, AROUND_CLOCK_RE, YEAR_ROUND_RE, looksLikeHours, findHours, LANGUAGES, STRINGS, getLanguage, saveLanguage, showPanel }; window.addEventListener("find-opening-hours-bookmarklet:run", run);',
 );
 assert.notEqual(source, instrumented);
 
@@ -37,12 +37,12 @@ test("waits for the bookmarklet event before showing the panel", async () => {
     context.document.getElementById = (id) => context.document.body.children.find((element) => element.id === id);
     assert.equal(context.document.body.children.length, 0);
 
-    await window.listeners["find-opening-hours:run"]();
+    await window.listeners["find-opening-hours-bookmarklet:run"]();
 
     assert.equal(context.document.body.children.length, 1);
     assert.equal(context.document.body.children[0].id, "foh-panel");
 
-    await window.listeners["find-opening-hours:run"]();
+    await window.listeners["find-opening-hours-bookmarklet:run"]();
 
     assert.equal(context.document.body.children.length, 1);
     assert.equal(context.document.body.children[0].id, "foh-panel");

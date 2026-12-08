@@ -998,5 +998,5 @@
     }
 
     // The bookmarklet dispatches this event to start scanning the current page.
-    window.addEventListener("find-opening-hours:run", run);
+    window.addEventListener("find-opening-hours-bookmarklet:run", run);
 })();
