@@ -21,22 +21,27 @@ Recognition of opening hours varies by language and does not cover all possible 
 
 2. Click this link to install the user script in your browser or continue with step 3.
     - [Click to install this user script](https://github.com/keesiemeijer/find-opening-hours/raw/refs/heads/main/find-opening-hours.user.js?raw=1)
-3. Create a new script in userscript the manager.
+3. Create a new script in the userscript manager.
 4. Replace its contents with [find-opening-hours.user.js](./find-opening-hours.user.js), save it, and make sure it is enabled.
 5. Create the bookmarklet below to display the results on the webpage.
-6. Reload the webpage after installation to have everythng take effect.
+6. Reload the webpage after installation to have everything take effect.
 
 ### Bookmarklet
 
-This userscript does not scan or show anything until you click a [bookmarklet](https://en.wikipedia.org/wiki/Bookmarklet).
+Check your browser's documentation for how to add a [bookmarklet](https://en.wikipedia.org/wiki/Bookmarklet) for this userscript, or follow these general instructions.
 
-Create a bookmarklet for this userscript by right-clicking the Bookmarks Menu or Bookmarks Toolbar of your browser, select "New Bookmark" then paste the following JavaScript code into the "Location" or "Url" field. Give it a name and click "Save".
+- Right-click the Bookmarks Menu or Bookmarks Toolbar of your browser
+- Select "New Bookmark" then paste the following JavaScript code into the "Location" or "Url" field.
 
 ```text
    javascript:window.dispatchEvent(new Event('find-opening-hours-bookmarklet:run'));
 ```
 
-Now, when you click the bookmarks the opening hours panel should appear on the page.
+- Give it a name and click "Save".
+
+After the first click, the panel appears automatically on pages of the same origin (website). Click the bookmarklet to show or refresh it on the current page.
+
+The preference is stored in your browser's local storage. Clicking the panel's close button removes the preverece.
 
 ## Using the panel
 
@@ -47,14 +52,14 @@ Now, when you click the bookmarks the opening hours panel should appear on the p
 
 ## How matching works
 
-The script looks for recognized time ranges alongside a day or opening-hours phrase, days marked as closed, and statements such as 24-hour or year-round opening. For example, `Monday 9am–5pm` can be a result, but `9am–5pm` alone is not enough to identify opening hours.
+The script looks for recognized time ranges alongside a day or opening-hours phrase, days marked as closed, and statements such as 24-hour. For example, `Monday 9am–5pm` can be a result, but `9am–5pm` alone is not enough to identify opening hours.
 
 Matching uses rules rather than a complete understanding of each language, so results can be missed or unrelated text can be included.
 
 > [!NOTE]
 > Always check the original page for missed opening hours or to verify the results found.
 
-The script scans the page when you click the bookmarklet. Content added to the page later may be missed; click the bookmarklet again to scan the current page.
+The script scans the page when the panel is enabled for the site, or when you click the bookmarklet. Content added to the page later may be missed; click the bookmarklet again to scan the current page. By clicking the close button you disable the panel for a site.
 
 ## Testing
 

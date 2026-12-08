@@ -2,7 +2,7 @@
 // @name         Find Opening Hours
 // @namespace    https://github.com/keesiemeijer
 // @version      1.0.0
-// @description  Finds opening hours and related links when triggered by a bookmarklet.
+// @description  Finds opening hours and related links when enabled on a site.
 // @license      MIT
 // @match        *://*/*
 // @grant        GM.getValue
@@ -13,7 +13,7 @@
 // ==/UserScript==
 
 /*
- * What the script looks for (runs when triggered by a bookmarklet, top window only):
+ * What the script looks for (runs when enabled by bookmarklet or site preference, top window only):
  * 1. Opening hours in the page text: a block that contains a time range and a
  *    day name, day group or hours word; a day with a closed status; or an
  *    around-the-clock or year-round opening statement. Hidden blocks are listed too.
@@ -845,6 +845,25 @@
     const RTL_LANGUAGES = ["ar"];
 
     const LANGUAGE_KEY = "foh-language";
+    const PANEL_VISIBLE_KEY = "foh-panel-visible";
+
+    function panelIsEnabled() {
+        try {
+            return window.localStorage.getItem(PANEL_VISIBLE_KEY) === "true";
+        } catch (error) {
+            console.error("Find Opening Hours could not read its visibility preference.", error);
+            return false;
+        }
+    }
+
+    function setPanelEnabled(enabled) {
+        try {
+            if (enabled) window.localStorage.setItem(PANEL_VISIBLE_KEY, "true");
+            else window.localStorage.removeItem(PANEL_VISIBLE_KEY);
+        } catch (error) {
+            console.error("Find Opening Hours could not save its visibility preference.", error);
+        }
+    }
 
     // Stored with the userscript manager (shared across all websites).
     // GM.* is used by Greasemonkey 4+, GM_* by Tampermonkey and older managers.
@@ -928,7 +947,10 @@
             const close = document.createElement("span");
             close.textContent = "×";
             close.style.cssText = "float:inline-end;cursor:pointer;font-size:18px;margin-inline-start:8px;";
-            close.addEventListener("click", () => panel.remove());
+            close.addEventListener("click", () => {
+                setPanelEnabled(false);
+                panel.remove();
+            });
             content.appendChild(close);
 
             const select = document.createElement("select");
@@ -983,6 +1005,7 @@
     }
 
     let running = false;
+    let bookmarkletTriggered = false;
     async function run() {
         if (!document.body || running) return;
         running = true;
@@ -992,11 +1015,19 @@
             const language = await getLanguage();
             document.getElementById("foh-panel")?.remove();
             showPanel(hits, mentions, links, language);
+            setPanelEnabled(true);
         } finally {
             running = false;
         }
     }
 
-    // The bookmarklet dispatches this event to start scanning the current page.
-    window.addEventListener("find-opening-hours-bookmarklet:run", run);
+    window.addEventListener("find-opening-hours-bookmarklet:run", () => {
+        bookmarkletTriggered = true;
+        return run();
+    });
+    if (panelIsEnabled()) {
+        setTimeout(() => {
+            if (!bookmarkletTriggered) run();
+        }, 1500);
+    }
 })();

@@ -6,12 +6,19 @@ const vm = require("node:vm");
 
 const source = fs.readFileSync(path.join(__dirname, "find-opening-hours.user.js"), "utf8");
 const instrumented = source.replace(
-    'window.addEventListener("find-opening-hours-bookmarklet:run", run);',
-    'globalThis.parser = { TIME_RANGE_RE, PHRASE_RE, LINK_RE, AROUND_CLOCK_RE, YEAR_ROUND_RE, looksLikeHours, findHours, LANGUAGES, STRINGS, getLanguage, saveLanguage, showPanel }; window.addEventListener("find-opening-hours-bookmarklet:run", run);',
+    'window.addEventListener("find-opening-hours-bookmarklet:run", () => {\n        bookmarkletTriggered = true;\n        return run();\n    });',
+    'globalThis.parser = { TIME_RANGE_RE, PHRASE_RE, LINK_RE, AROUND_CLOCK_RE, YEAR_ROUND_RE, looksLikeHours, findHours, LANGUAGES, STRINGS, getLanguage, saveLanguage, showPanel }; window.addEventListener("find-opening-hours-bookmarklet:run", () => {\n        bookmarkletTriggered = true;\n        return run();\n    });',
 );
 assert.notEqual(source, instrumented);
 
+const localStorage = {
+    values: new Map(),
+    getItem(key) { return this.values.get(key) || null; },
+    setItem(key, value) { this.values.set(key, String(value)); },
+    removeItem(key) { this.values.delete(key); },
+};
 const window = {
+    localStorage,
     listeners: {},
     addEventListener(type, callback) {
         this.listeners[type] = callback;
@@ -20,6 +27,7 @@ const window = {
 window.top = window.self = window;
 const context = {
     window,
+    console,
     NodeFilter: { SHOW_TEXT: 4, FILTER_ACCEPT: 1, FILTER_REJECT: 2 },
     document: {
         createElement: () => ({}),
@@ -41,11 +49,55 @@ test("waits for the bookmarklet event before showing the panel", async () => {
 
     assert.equal(context.document.body.children.length, 1);
     assert.equal(context.document.body.children[0].id, "foh-panel");
+    assert.equal(localStorage.getItem("foh-panel-visible"), "true");
 
     await window.listeners["find-opening-hours-bookmarklet:run"]();
 
     assert.equal(context.document.body.children.length, 1);
     assert.equal(context.document.body.children[0].id, "foh-panel");
+
+    const panel = context.document.body.children[0];
+    panel.children.find((element) => element.id === "foh-panel-content").children[0].listeners.click();
+    assert.equal(localStorage.getItem("foh-panel-visible"), null);
+    assert.equal(context.document.body.children.length, 0);
+});
+
+test("automatically shows the panel when the origin preference is enabled", async () => {
+    const storedValues = new Map([["foh-panel-visible", "true"]]);
+    const autoWindow = {
+        localStorage: {
+            getItem(key) { return storedValues.get(key) || null; },
+            setItem(key, value) { storedValues.set(key, String(value)); },
+            removeItem(key) { storedValues.delete(key); },
+        },
+        addEventListener() {},
+    };
+    autoWindow.top = autoWindow.self = autoWindow;
+    const body = panelElement("body");
+    const scheduled = [];
+    const autoContext = {
+        window: autoWindow,
+        console,
+        NodeFilter: context.NodeFilter,
+        setTimeout(callback) { scheduled.push(callback); },
+        document: {
+            createElement: panelElement,
+            documentElement: { appendChild() {} },
+            body,
+            createTreeWalker: () => ({ nextNode: () => null }),
+            querySelectorAll: () => [],
+            getElementById: (id) => body.children.find((element) => element.id === id),
+        },
+    };
+    vm.runInNewContext(instrumented, autoContext);
+
+    assert.equal(body.children.length, 0);
+    assert.equal(scheduled.length, 1);
+    scheduled[0]();
+    await new Promise((resolve) => setImmediate(resolve));
+
+    assert.equal(body.children.length, 1);
+    assert.equal(body.children[0].id, "foh-panel");
 });
 
 test("recognises Arabic hours with the hour word after a separator", () => {
