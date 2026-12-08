@@ -24,6 +24,7 @@ Recognition of opening hours varies by language and does not cover all possible 
 3. Create a new script in userscript the manager.
 4. Replace its contents with [find-opening-hours.user.js](./find-opening-hours.user.js), save it, and make sure it is enabled.
 5. Create the bookmarklet below to display the results on the webpage.
+6. Reload the webpage after installation to have everythng take effect.
 
 ### Bookmarklet
 
